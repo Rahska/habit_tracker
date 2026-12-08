@@ -26,7 +26,7 @@ Flutter — стек, который мы использовали на заня
 Требуется Flutter 3.35+ (Dart 3.8+) и Android-эмулятор или телефон.
 
 ```powershell
-git clone <ссылка на этот репозиторий>
+git clone https://github.com/Rahska/habit_tracker.git
 cd habit_tracker
 powershell -ExecutionPolicy Bypass -File setup.ps1   # первая настройка
 flutter run
