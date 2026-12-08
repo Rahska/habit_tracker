@@ -7,7 +7,6 @@ plugins {
 android {
     namespace = "kg.ait.habit_tracker"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
