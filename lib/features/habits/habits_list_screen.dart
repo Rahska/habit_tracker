@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/widgets/async_value_view.dart';
+import '../../domain/habit.dart';
+import 'habits_notifiers.dart';
+import 'widgets/habit_widgets.dart';
+
+/// Экран 1: список привычек на сегодня.
+class HabitsListScreen extends ConsumerStatefulWidget {
+  const HabitsListScreen({super.key});
+
+  @override
+  ConsumerState<HabitsListScreen> createState() => _HabitsListScreenState();
+}
+
+class _HabitsListScreenState extends ConsumerState<HabitsListScreen> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    // Когда приложение возвращается из фона, пересчитываем список:
+    // мог наступить новый день, и отметки «сегодня» должны обнулиться.
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => ref.invalidate(habitsListProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final habits = ref.watch(habitsListProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Мои привычки')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/habits/new'),
+        icon: const Icon(Icons.add),
+        label: const Text('Привычка'),
+      ),
+      body: AsyncValueView<List<Habit>>(
+        value: habits,
+        onRetry: () => ref.invalidate(habitsListProvider),
+        isEmpty: (list) => list.isEmpty,
+        empty: const EmptyView(
+          icon: Icons.self_improvement,
+          message: 'Пока нет привычек.\nНажми «Привычка», чтобы добавить первую.',
+        ),
+        data: (list) => _HabitsList(habits: list),
+      ),
+    );
+  }
+}
+
+class _HabitsList extends ConsumerWidget {
+  const _HabitsList({required this.habits});
+
+  final List<Habit> habits;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doneCount = habits.where((h) => h.isDoneToday).length;
+    final today = DateTime.now();
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+      itemCount: habits.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return _TodaySummary(done: doneCount, total: habits.length);
+        }
+        final habit = habits[index - 1];
+        final streak = habit.streakAt(today);
+        return Card(
+          child: ListTile(
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            onTap: () => context.push('/habits/${habit.id}'),
+            leading: HabitAvatar(habit: habit),
+            title: Text(habit.name),
+            subtitle: Text(
+              'Серия: ${streak.current} дн. · '
+              'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}',
+            ),
+            trailing: CheckButton(
+              done: habit.isDoneToday,
+              colorValue: habit.colorValue,
+              habitName: habit.name,
+              onPressed: () =>
+                  ref.read(habitsListProvider.notifier).toggleToday(habit.id),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TodaySummary extends StatelessWidget {
+  const _TodaySummary({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final allDone = total > 0 && done == total;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: allDone ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            allDone ? Icons.emoji_events : Icons.today,
+            color: allDone ? scheme.onPrimaryContainer : scheme.primary,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              allDone
+                  ? 'Все привычки на сегодня выполнены!'
+                  : 'Сегодня выполнено $done из $total',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

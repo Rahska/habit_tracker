@@ -1,0 +1,94 @@
+# Трекер привычек (Habit Tracker)
+
+Финальный проект курса **Android Development**. Трек: **Flutter (Dart)**.
+
+Приложение помогает формировать полезные привычки. Пользователь создаёт привычки
+(например, «Пить 2 литра воды»), ставит цель на неделю и каждый день отмечает
+выполнение. Приложение считает серии дней подряд и показывает прогресс недели
+и историю за 28 дней. На отдельной вкладке есть мотивационные цитаты из REST API,
+которые сохраняются в базе и доступны без интернета. Фоновая задача WorkManager
+обновляет цитаты и напоминает уведомлением о невыполненных привычках.
+
+## Почему Flutter
+
+Flutter — стек, который мы использовали на занятиях: лабораторные и код-ревью
+шли на нём. Один язык (Dart), горячая перезагрузка (hot reload) и Riverpod для
+состояния и DI позволяют быстро собрать приложение со всеми слоями.
+
+## Скриншоты
+
+| Светлая тема | Тёмная тема |
+|---|---|
+| ![light](docs/screenshots/light.png) | ![dark](docs/screenshots/dark.png) |
+
+## Запуск
+
+Требуется Flutter 3.35+ (Dart 3.8+) и Android-эмулятор или телефон.
+
+```powershell
+git clone <ссылка на этот репозиторий>
+cd habit_tracker
+powershell -ExecutionPolicy Bypass -File setup.ps1   # первая настройка
+flutter run
+```
+
+Проверки:
+
+```powershell
+flutter analyze   # 0 issues
+flutter test      # unit- и widget-тесты
+```
+
+## API
+
+[DummyJSON Quotes](https://dummyjson.com/docs/quotes) — `GET https://dummyjson.com/quotes?limit=30&skip=0`.
+Ключ API не нужен. Картинки-обложки привычек загружаются с `picsum.photos`
+через `cached_network_image`.
+
+## Архитектура
+
+```
+UI (виджеты)  ->  State holder (Riverpod Notifier)  ->  Repository  ->  drift (SQLite) / dio + retrofit
+      ^                                                                           |
+      +------------------ Stream (реактивные обновления) <------------------------+
+```
+
+```
+lib/
+  core/        тема, роутер, общие виджеты, утилиты
+  data/        local (drift), remote (retrofit), repositories
+  domain/      модели предметной области (Habit, Quote, SaveResult)
+  di/          провайдеры Riverpod — граф зависимостей
+  background/  WorkManager и уведомления
+  features/    экраны: habits, quotes, settings
+test/
+  unit/        тесты state holder'ов и репозиториев (с фейками)
+  widget_test.dart   UI-тесты
+```
+
+## Где выполнено каждое требование
+
+| # | Требование | Файл(ы) |
+|---|---|---|
+| 1 | Экраны (≥4): список, детали, форма | `features/habits/habits_list_screen.dart`, `habit_detail_screen.dart`, `habit_form_screen.dart`, `features/quotes/quotes_screen.dart`, `features/settings/settings_screen.dart` |
+| 2 | Lazy list / grid с реальными данными | `ListView.builder` в `habits_list_screen.dart` и `quotes_screen.dart`; `GridView.builder` в `habit_detail_screen.dart` |
+| 3 | Material 3, своя схема, светлая и тёмная тема | `core/theme/app_theme.dart`, `app.dart` |
+| 4 | Анимация | `AnimatedContainer` (`habits/widgets/habit_widgets.dart`, `habits_list_screen.dart`), `AnimationController` (`WeeklyProgressRing`), `Hero` (`HabitAvatar`) |
+| 5 | Доступность | `Semantics` в `habit_widgets.dart`, `habit_detail_screen.dart`, `habit_form_screen.dart` |
+| 6 | Жизненный цикл | `initState`/`dispose` + `AppLifecycleListener` в `habits_list_screen.dart` и `quotes_screen.dart`; состояние в Riverpod переживает поворот |
+| 7 | State holder (Notifier) | `features/habits/habits_notifiers.dart`, `features/quotes/quotes_notifier.dart`, `features/settings/settings_notifiers.dart` |
+| 8 | Навигация: вкладки + маршрут с аргументом | `core/router/app_router.dart` (`StatefulShellRoute`, `/habits/:id`) |
+| 9 | Async UI: загрузка / ошибка с повтором / пусто / данные | `core/widgets/async_value_view.dart` |
+| 10 | REST API через retrofit, типизированные модели | `data/remote/quotes_api.dart`, `data/remote/quote_dto.dart` |
+| 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
+| 12 | drift (3 таблицы, `watch()`, миграция), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
+| 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (11 unit), `test/widget_test.dart` (4 UI) |
+| — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
+
+## Дополнительные баллы
+
+- **Offline-first синхронизация**: экран цитат читает только из базы, обновление
+  скачивает данные из API и делает upsert (`data/repositories/quotes_repository.dart`).
+- **Периодическая фоновая задача с ограничениями** (только с сетью и не на разряженной
+  батарее) и её отмена из настроек (`background/background_tasks.dart`, `settings_screen.dart`).

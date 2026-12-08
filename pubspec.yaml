@@ -1,0 +1,39 @@
+name: habit_tracker
+description: "Трекер привычек — финальный проект по Android Development (Flutter track)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+# Версии большинства пакетов не закреплены специально: `flutter pub get`
+# сам подберёт самые новые версии, которые совместимы друг с другом.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.0.0
+  go_router:
+  dio:
+  retrofit:
+  json_annotation: ^4.12.0
+  drift:
+  drift_flutter:
+  shared_preferences:
+  cached_network_image:
+  workmanager:
+  flutter_local_notifications: ^19.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints:
+  build_runner:
+  drift_dev:
+  retrofit_generator:
+  json_serializable:
+  mocktail:
+
+flutter:
+  uses-material-design: true
