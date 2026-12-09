@@ -83,8 +83,18 @@ test/
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
 | 12 | drift (3 таблицы, `watch()`, миграция), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
-| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (11 unit), `test/widget_test.dart` (4 UI) |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (15 unit), `test/widget_test.dart` (4 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
+
+## Идеи из книг
+
+Функции приложения опираются на две известные книги о привычках:
+
+| Идея | Книга | Как сделано в приложении |
+|---|---|---|
+| «Не пропускай дважды»: один пропуск — случайность, два подряд — начало новой привычки | James Clear, *Atomic Habits* | Если ежедневная привычка вчера пропущена, на карточке и экране деталей появляется предупреждение (`HabitStats.needsAttentionOn` в `domain/habit.dart`) |
+| Трекер привычек и серии — «не разрывай цепочку» | James Clear, *Atomic Habits* | Галочка выполнения, текущая и лучшая серия, история за 28 дней |
+| Утренний ритуал SAVERS: Silence, Affirmations, Visualization, Exercise, Reading, Scribing | Hal Elrod, *The Miracle Morning* | Кнопка ☀ «Утренний набор» добавляет шесть привычек одним нажатием (`domain/habit_templates.dart`, `HabitsListNotifier.addMorningSet`) |
 
 ## Дополнительные баллы
 
