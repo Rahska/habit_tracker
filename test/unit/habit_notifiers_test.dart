@@ -51,6 +51,35 @@ void main() {
     });
   });
 
+  group('Утренний набор SAVERS', () {
+    test('добавляет 6 привычек, если список пуст', () async {
+      when(() => repository.watchHabits())
+          .thenAnswer((_) => Stream.value(const []));
+      when(() => repository.createHabit(any())).thenAnswer((_) async => 1);
+      container.listen(habitsListProvider, (_, _) {});
+      await container.read(habitsListProvider.future);
+
+      final added =
+          await container.read(habitsListProvider.notifier).addMorningSet();
+
+      expect(added, 6);
+      verify(() => repository.createHabit(any())).called(6);
+    });
+
+    test('не дублирует привычки, которые уже есть', () async {
+      when(() => repository.watchHabits())
+          .thenAnswer((_) => Stream.value([testHabit(name: 'Чтение')]));
+      when(() => repository.createHabit(any())).thenAnswer((_) async => 1);
+      container.listen(habitsListProvider, (_, _) {});
+      await container.read(habitsListProvider.future);
+
+      final added =
+          await container.read(habitsListProvider.notifier).addMorningSet();
+
+      expect(added, 5);
+    });
+  });
+
   group('HabitFormNotifier', () {
     test('пустое название — ошибка, репозиторий не вызывается', () async {
       final result = await container

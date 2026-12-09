@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/date_utils.dart';
 import '../../di/providers.dart';
 import '../../domain/habit.dart';
+import '../../domain/habit_templates.dart';
 import '../../domain/save_result.dart';
 
 /// Состояние списка привычек (Riverpod StreamNotifier).
@@ -18,6 +19,23 @@ class HabitsListNotifier extends StreamNotifier<List<Habit>> {
 
   Future<void> delete(int habitId) =>
       ref.read(habitRepositoryProvider).deleteHabit(habitId);
+
+  /// Добавляет утренний набор SAVERS («Магия утра»).
+  /// Привычки, которые уже есть (по названию), не дублируются.
+  /// Возвращает, сколько привычек добавлено.
+  Future<int> addMorningSet() async {
+    final repository = ref.read(habitRepositoryProvider);
+    final current = state.hasValue ? state.requireValue : const <Habit>[];
+    final existingNames = {for (final h in current) h.name.toLowerCase()};
+
+    var added = 0;
+    for (final draft in HabitTemplates.miracleMorning) {
+      if (existingNames.contains(draft.name.toLowerCase())) continue;
+      await repository.createHabit(draft);
+      added++;
+    }
+    return added;
+  }
 }
 
 final habitsListProvider =

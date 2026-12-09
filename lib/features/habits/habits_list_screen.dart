@@ -34,11 +34,59 @@ class _HabitsListScreenState extends ConsumerState<HabitsListScreen> {
     super.dispose();
   }
 
+  /// Добавить утренний набор SAVERS из книги «Магия утра».
+  Future<void> _addMorningSet() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.wb_sunny_outlined),
+        title: const Text('Утренний набор SAVERS'),
+        content: const Text(
+          'Шесть утренних привычек из книги Хэла Элрода «Магия утра»: '
+          'Тишина, Аффирмации, Визуализация, Зарядка, Чтение, Дневник.\n\n'
+          'Добавить их в список?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Добавить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final added = await ref.read(habitsListProvider.notifier).addMorningSet();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added == 0
+              ? 'Эти привычки уже есть в списке'
+              : 'Добавлено привычек: $added',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final habits = ref.watch(habitsListProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Мои привычки')),
+      appBar: AppBar(
+        title: const Text('Мои привычки'),
+        actions: [
+          IconButton(
+            tooltip: 'Утренний набор SAVERS',
+            icon: const Icon(Icons.wb_sunny_outlined),
+            onPressed: _addMorningSet,
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/habits/new'),
         icon: const Icon(Icons.add),
@@ -48,9 +96,11 @@ class _HabitsListScreenState extends ConsumerState<HabitsListScreen> {
         value: habits,
         onRetry: () => ref.invalidate(habitsListProvider),
         isEmpty: (list) => list.isEmpty,
-        empty: const EmptyView(
+        empty: EmptyView(
           icon: Icons.self_improvement,
           message: 'Пока нет привычек.\nНажми «Привычка», чтобы добавить первую.',
+          actionLabel: 'Добавить утренний набор',
+          onAction: _addMorningSet,
         ),
         data: (list) => _HabitsList(habits: list),
       ),
