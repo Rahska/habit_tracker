@@ -46,4 +46,28 @@ void main() {
     expect(habit.doneInWeekOf(today), 2);
     expect(habit.weeklyProgress(today), closeTo(2 / 5, 0.001));
   });
+
+  group('Правило «не пропускай дважды»', () {
+    test('вчера пропущено и сегодня не отмечено — нужно внимание', () {
+      final habit = testHabit(targetPerWeek: 7, completedDays: {
+        DateTime(2026, 12, 8),
+      });
+
+      expect(habit.needsAttentionOn(today), isTrue);
+    });
+
+    test('если вчера выполнено или сегодня уже отмечено — всё в порядке', () {
+      final doneYesterday = testHabit(targetPerWeek: 7, completedDays: {
+        DateTime(2026, 12, 9),
+      });
+      final doneToday = testHabit(targetPerWeek: 7, completedDays: {
+        DateTime(2026, 12, 10),
+      });
+      final notDaily = testHabit(targetPerWeek: 3);
+
+      expect(doneYesterday.needsAttentionOn(today), isFalse);
+      expect(doneToday.needsAttentionOn(today), isFalse);
+      expect(notDaily.needsAttentionOn(today), isFalse);
+    });
+  });
 }

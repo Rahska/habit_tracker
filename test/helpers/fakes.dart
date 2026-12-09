@@ -48,6 +48,7 @@ class FakeSettingsRepository implements SettingsRepository {
 Habit testHabit({
   int id = 1,
   String name = 'Читать 20 минут',
+  int targetPerWeek = 5,
   Set<DateTime>? completedDays,
 }) =>
     Habit(
@@ -55,7 +56,7 @@ Habit testHabit({
       name: name,
       description: '',
       colorValue: 0xFF2E7D6B,
-      targetPerWeek: 5,
+      targetPerWeek: targetPerWeek,
       createdAt: DateTime(2026, 12, 1),
       completedDays: completedDays ?? <DateTime>{},
     );

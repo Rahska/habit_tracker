@@ -124,6 +124,31 @@ class _DetailBody extends ConsumerWidget {
             ],
           ),
         ),
+        if (habit.needsAttentionOn(today))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Card(
+              color: scheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded,
+                        color: scheme.onErrorContainer),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Вчера привычка пропущена. Один пропуск — случайность, '
+                        'два подряд — начало новой привычки. Отметь её сегодня!',
+                        style: textTheme.bodyMedium
+                            ?.copyWith(color: scheme.onErrorContainer),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         Center(
           child: WeeklyProgressRing(
             progress: habit.weeklyProgress(today),

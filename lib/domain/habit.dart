@@ -61,6 +61,17 @@ extension HabitStats on Habit {
         .length;
   }
 
+  /// Правило «не пропускай дважды» из книги «Атомные привычки»:
+  /// один пропуск — случайность, два подряд — начало новой (плохой) привычки.
+  /// true, если ежедневная привычка вчера пропущена и сегодня ещё не отмечена.
+  bool needsAttentionOn(DateTime today) {
+    if (targetPerWeek < 7) return false; // правило для ежедневных привычек
+    final day = today.dateOnly;
+    final yesterday = day.addDays(-1);
+    final existedYesterday = !createdAt.dateOnly.isAfter(yesterday);
+    return existedYesterday && !isDoneOn(yesterday) && !isDoneOn(day);
+  }
+
   /// Прогресс недели от 0.0 до 1.0.
   double weeklyProgress(DateTime today) =>
       (doneInWeekOf(today) / targetPerWeek).clamp(0.0, 1.0).toDouble();

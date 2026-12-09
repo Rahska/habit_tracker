@@ -84,9 +84,16 @@ class _HabitsList extends ConsumerWidget {
             onTap: () => context.push('/habits/${habit.id}'),
             leading: HabitAvatar(habit: habit),
             title: Text(habit.name),
-            subtitle: Text(
-              'Серия: ${streak.current} дн. · '
-              'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}',
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Серия: ${streak.current} дн. · '
+                  'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}',
+                ),
+                if (habit.needsAttentionOn(today)) const _NeverMissTwiceHint(),
+              ],
             ),
             trailing: CheckButton(
               done: habit.isDoneToday,
@@ -98,6 +105,34 @@ class _HabitsList extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Подсказка «не пропускай дважды» под названием привычки.
+class _NeverMissTwiceHint extends StatelessWidget {
+  const _NeverMissTwiceHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 16, color: scheme.error),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              'Вчера пропущено — не пропускай дважды!',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: scheme.error),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
