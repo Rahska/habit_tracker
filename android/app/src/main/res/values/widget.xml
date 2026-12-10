@@ -3,7 +3,22 @@
     <string name="widget_title">Привычки на сегодня</string>
     <string name="widget_empty">Добавь первую привычку</string>
     <string name="widget_hint">Открой приложение, чтобы обновить список</string>
+    <string name="widget_tap_hint">Нажми на привычку, чтобы отметить</string>
     <color name="widget_background">#F2FAF6</color>
     <color name="widget_title">#2E7D6B</color>
     <color name="widget_text">#1F2A27</color>
+    <color name="widget_hint">#5F6F6A</color>
+
+    <!-- Одна строка-привычка в виджете -->
+    <style name="HabitWidgetRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>

@@ -38,6 +38,20 @@ class TodayPublisher {
     }
   }
 
+  /// Забирает отметки, сделанные прямо в виджете (id привычки → выполнено).
+  Future<Map<int, bool>> takeWidgetMarks() async {
+    try {
+      final raw = await _channel.invokeMapMethod<String, bool>('takeMarks');
+      return {
+        for (final MapEntry(:key, :value) in (raw ?? const {}).entries)
+          int.parse(key): value,
+      };
+    } catch (e) {
+      debugPrint('HabitTracker: take widget marks failed: $e');
+      return const {};
+    }
+  }
+
   /// Просит лаунчер добавить виджет на главный экран (Android 8+).
   /// Возвращает false, если лаунчер так не умеет.
   Future<bool> pinWidget() async {

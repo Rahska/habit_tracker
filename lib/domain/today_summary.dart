@@ -10,10 +10,10 @@ class TodaySummary {
 
   factory TodaySummary.of(List<Habit> habits, DateTime today) => TodaySummary([
         for (final habit in habits)
-          (name: habit.name, done: habit.isDoneOn(today)),
+          (id: habit.id, name: habit.name, done: habit.isDoneOn(today)),
       ]);
 
-  final List<({String name, bool done})> items;
+  final List<({int id, String name, bool done})> items;
 
   int get total => items.length;
   int get done => items.where((item) => item.done).length;
@@ -43,10 +43,24 @@ class TodaySummary {
   /// Дата нужна, чтобы виджет сам сбросил отметки, когда наступит новый день.
   Map<String, Object> toWidgetData(DateTime today) => {
         'date': dateKey(today),
+        'ids': [for (final item in items) item.id],
         'names': [for (final item in items) item.name],
         'done': [for (final item in items) item.done],
       };
 }
+
+/// Какие привычки переключить, чтобы база совпала с отметками, сделанными
+/// прямо в виджете ([marks]: id привычки → выполнено).
+List<int> habitsToToggle(
+  List<Habit> habits,
+  Map<int, bool> marks,
+  DateTime today,
+) =>
+    [
+      for (final habit in habits)
+        if (marks.containsKey(habit.id) && marks[habit.id] != habit.isDoneOn(today))
+          habit.id,
+    ];
 
 /// Дата в виде «2026-12-10» — так же её считает Kotlin-код виджета.
 String dateKey(DateTime day) => '${day.year}-'

@@ -22,12 +22,15 @@ class MainActivity : FlutterActivity() {
                         HabitsWidgetProvider.save(
                             this,
                             call.argument<String>("date") ?: "",
+                            (call.argument<List<Number>>("ids") ?: emptyList()).map { it.toLong() },
                             call.argument<List<String>>("names") ?: emptyList(),
                             call.argument<List<Boolean>>("done") ?: emptyList(),
                         )
                         HabitsWidgetProvider.refresh(this)
                         result.success(null)
                     }
+                    // Отметки, сделанные прямо в виджете (id привычки → выполнено).
+                    "takeMarks" -> result.success(HabitsWidgetProvider.takeMarks(this))
                     "pin" -> result.success(requestPinWidget())
                     else -> result.notImplemented()
                 }

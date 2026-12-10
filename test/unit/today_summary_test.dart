@@ -35,7 +35,21 @@ void main() {
     ], today).toWidgetData(today);
 
     expect(data['date'], '2026-12-10');
+    expect(data['ids'], [1]);
     expect(data['names'], ['Чтение']);
     expect(data['done'], [true]);
+  });
+
+  test('habitsToToggle: отметки из виджета переносятся в базу', () {
+    final habits = [
+      testHabit(id: 1, completedDays: {today}),
+      testHabit(id: 2),
+      testHabit(id: 3),
+    ];
+
+    // 1: сняли отметку, 2: отметили, 3: в виджете не трогали.
+    expect(habitsToToggle(habits, {1: false, 2: true}, today), [1, 2]);
+    // Уже совпадает с базой — ничего не переключаем.
+    expect(habitsToToggle(habits, {1: true, 2: false}, today), isEmpty);
   });
 }
