@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/widgets/async_value_view.dart';
 import 'package:habit_tracker/di/providers.dart';
 import 'package:habit_tracker/features/habits/habit_form_screen.dart';
 import 'package:habit_tracker/features/habits/habits_list_screen.dart';
+import 'package:habit_tracker/features/stats/stats_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/fakes.dart';
@@ -83,5 +84,25 @@ void main() {
 
     expect(find.text('Введите название'), findsOneWidget);
     verifyNever(() => repository.createHabit(any()));
+  });
+
+  testWidgets('Статистика: диаграмма за 7 дней и процент выполнения',
+      (tester) async {
+    final today = DateTime.now();
+    when(() => repository.watchHabits()).thenAnswer(
+      (_) => Stream.value([
+        testHabit(
+          id: 1,
+          completedDays: {DateTime(today.year, today.month, today.day)},
+        ),
+      ]),
+    );
+
+    await tester.pumpWidget(_app(const StatsScreen(), repository));
+    await tester.pump();
+
+    expect(find.text('Последние 7 дней'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget); // сегодня выполнено 1 из 1
+    expect(find.textContaining('%'), findsOneWidget);
   });
 }
