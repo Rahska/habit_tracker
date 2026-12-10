@@ -81,7 +81,7 @@ test/
 | 9 | Async UI: загрузка / ошибка с повтором / пусто / данные | `core/widgets/async_value_view.dart` |
 | 10 | REST API через retrofit, типизированные модели | `data/remote/quotes_api.dart`, `data/remote/quote_dto.dart` |
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
-| 12 | drift (3 таблицы, `watch()`, миграция), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
+| 12 | drift (3 таблицы, `watch()`, миграции v1 → v2 → v3), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
 | — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (15 unit), `test/widget_test.dart` (4 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
@@ -94,6 +94,8 @@ test/
 |---|---|---|
 | «Не пропускай дважды»: один пропуск — случайность, два подряд — начало новой привычки | James Clear, *Atomic Habits* | Если ежедневная привычка вчера пропущена, на карточке и экране деталей появляется предупреждение (`HabitStats.needsAttentionOn` в `domain/habit.dart`) |
 | Трекер привычек и серии — «не разрывай цепочку» | James Clear, *Atomic Habits* | Галочка выполнения, текущая и лучшая серия, история за 28 дней |
+| Связка привычек (habit stacking): новая привычка выполняется после уже существующей | James Clear, *Atomic Habits* | Поле «После чего?» в форме, показывается на карточке и экране привычки (колонка `anchor`, миграция схемы v2 → v3) |
+| Правило двух минут: начать с очень маленькой версии привычки | James Clear, *Atomic Habits* | Поле «Минимальная версия» (колонка `minimal_version`) |
 | Утренний ритуал SAVERS: Silence, Affirmations, Visualization, Exercise, Reading, Scribing | Hal Elrod, *The Miracle Morning* | Кнопка ☀ «Утренний набор» добавляет шесть привычек одним нажатием (`domain/habit_templates.dart`, `HabitsListNotifier.addMorningSet`) |
 
 ## Дополнительные баллы

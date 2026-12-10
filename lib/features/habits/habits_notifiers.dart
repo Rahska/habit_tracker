@@ -71,6 +71,8 @@ class HabitFormNotifier extends Notifier<HabitFormState> {
       description: draft.description.trim(),
       colorValue: draft.colorValue,
       targetPerWeek: draft.targetPerWeek.clamp(1, 7).toInt(),
+      anchor: draft.anchor.trim(),
+      minimalVersion: draft.minimalVersion.trim(),
     );
 
     state = const HabitFormState(isSaving: true);

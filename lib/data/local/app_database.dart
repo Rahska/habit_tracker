@@ -13,6 +13,10 @@ class Habits extends Table {
 
   /// Добавлена в версии схемы 2 (см. миграцию ниже).
   IntColumn get targetPerWeek => integer().withDefault(const Constant(7))();
+
+  /// Добавлены в версии схемы 3: связка привычек и правило двух минут.
+  TextColumn get anchor => text().withDefault(const Constant(''))();
+  TextColumn get minimalVersion => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -48,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,6 +62,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.addColumn(habits, habits.targetPerWeek);
             await m.createTable(cachedQuotes);
+          }
+          // v2 -> v3: «после чего» (связка привычек) и минимальная версия.
+          if (from < 3) {
+            await m.addColumn(habits, habits.anchor);
+            await m.addColumn(habits, habits.minimalVersion);
           }
         },
         beforeOpen: (details) async {

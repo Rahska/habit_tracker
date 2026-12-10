@@ -69,6 +69,28 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(7),
   );
+  static const VerificationMeta _anchorMeta = const VerificationMeta('anchor');
+  @override
+  late final GeneratedColumn<String> anchor = GeneratedColumn<String>(
+    'anchor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _minimalVersionMeta = const VerificationMeta(
+    'minimalVersion',
+  );
+  @override
+  late final GeneratedColumn<String> minimalVersion = GeneratedColumn<String>(
+    'minimal_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -88,6 +110,8 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRow> {
     description,
     colorValue,
     targetPerWeek,
+    anchor,
+    minimalVersion,
     createdAt,
   ];
   @override
@@ -139,6 +163,21 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRow> {
         ),
       );
     }
+    if (data.containsKey('anchor')) {
+      context.handle(
+        _anchorMeta,
+        anchor.isAcceptableOrUnknown(data['anchor']!, _anchorMeta),
+      );
+    }
+    if (data.containsKey('minimal_version')) {
+      context.handle(
+        _minimalVersionMeta,
+        minimalVersion.isAcceptableOrUnknown(
+          data['minimal_version']!,
+          _minimalVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -174,6 +213,14 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRow> {
         DriftSqlType.int,
         data['${effectivePrefix}target_per_week'],
       )!,
+      anchor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor'],
+      )!,
+      minimalVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}minimal_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -195,6 +242,10 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
 
   /// Добавлена в версии схемы 2 (см. миграцию ниже).
   final int targetPerWeek;
+
+  /// Добавлены в версии схемы 3: связка привычек и правило двух минут.
+  final String anchor;
+  final String minimalVersion;
   final DateTime createdAt;
   const HabitRow({
     required this.id,
@@ -202,6 +253,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     required this.description,
     required this.colorValue,
     required this.targetPerWeek,
+    required this.anchor,
+    required this.minimalVersion,
     required this.createdAt,
   });
   @override
@@ -212,6 +265,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     map['description'] = Variable<String>(description);
     map['color_value'] = Variable<int>(colorValue);
     map['target_per_week'] = Variable<int>(targetPerWeek);
+    map['anchor'] = Variable<String>(anchor);
+    map['minimal_version'] = Variable<String>(minimalVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -223,6 +278,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       description: Value(description),
       colorValue: Value(colorValue),
       targetPerWeek: Value(targetPerWeek),
+      anchor: Value(anchor),
+      minimalVersion: Value(minimalVersion),
       createdAt: Value(createdAt),
     );
   }
@@ -238,6 +295,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       description: serializer.fromJson<String>(json['description']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
       targetPerWeek: serializer.fromJson<int>(json['targetPerWeek']),
+      anchor: serializer.fromJson<String>(json['anchor']),
+      minimalVersion: serializer.fromJson<String>(json['minimalVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -250,6 +309,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       'description': serializer.toJson<String>(description),
       'colorValue': serializer.toJson<int>(colorValue),
       'targetPerWeek': serializer.toJson<int>(targetPerWeek),
+      'anchor': serializer.toJson<String>(anchor),
+      'minimalVersion': serializer.toJson<String>(minimalVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -260,6 +321,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     String? description,
     int? colorValue,
     int? targetPerWeek,
+    String? anchor,
+    String? minimalVersion,
     DateTime? createdAt,
   }) => HabitRow(
     id: id ?? this.id,
@@ -267,6 +330,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     description: description ?? this.description,
     colorValue: colorValue ?? this.colorValue,
     targetPerWeek: targetPerWeek ?? this.targetPerWeek,
+    anchor: anchor ?? this.anchor,
+    minimalVersion: minimalVersion ?? this.minimalVersion,
     createdAt: createdAt ?? this.createdAt,
   );
   HabitRow copyWithCompanion(HabitsCompanion data) {
@@ -282,6 +347,10 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       targetPerWeek: data.targetPerWeek.present
           ? data.targetPerWeek.value
           : this.targetPerWeek,
+      anchor: data.anchor.present ? data.anchor.value : this.anchor,
+      minimalVersion: data.minimalVersion.present
+          ? data.minimalVersion.value
+          : this.minimalVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -294,14 +363,24 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
           ..write('description: $description, ')
           ..write('colorValue: $colorValue, ')
           ..write('targetPerWeek: $targetPerWeek, ')
+          ..write('anchor: $anchor, ')
+          ..write('minimalVersion: $minimalVersion, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, description, colorValue, targetPerWeek, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    description,
+    colorValue,
+    targetPerWeek,
+    anchor,
+    minimalVersion,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -311,6 +390,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
           other.description == this.description &&
           other.colorValue == this.colorValue &&
           other.targetPerWeek == this.targetPerWeek &&
+          other.anchor == this.anchor &&
+          other.minimalVersion == this.minimalVersion &&
           other.createdAt == this.createdAt);
 }
 
@@ -320,6 +401,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
   final Value<String> description;
   final Value<int> colorValue;
   final Value<int> targetPerWeek;
+  final Value<String> anchor;
+  final Value<String> minimalVersion;
   final Value<DateTime> createdAt;
   const HabitsCompanion({
     this.id = const Value.absent(),
@@ -327,6 +410,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
     this.description = const Value.absent(),
     this.colorValue = const Value.absent(),
     this.targetPerWeek = const Value.absent(),
+    this.anchor = const Value.absent(),
+    this.minimalVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   HabitsCompanion.insert({
@@ -335,6 +420,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
     this.description = const Value.absent(),
     required int colorValue,
     this.targetPerWeek = const Value.absent(),
+    this.anchor = const Value.absent(),
+    this.minimalVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
        colorValue = Value(colorValue);
@@ -344,6 +431,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
     Expression<String>? description,
     Expression<int>? colorValue,
     Expression<int>? targetPerWeek,
+    Expression<String>? anchor,
+    Expression<String>? minimalVersion,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -352,6 +441,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
       if (description != null) 'description': description,
       if (colorValue != null) 'color_value': colorValue,
       if (targetPerWeek != null) 'target_per_week': targetPerWeek,
+      if (anchor != null) 'anchor': anchor,
+      if (minimalVersion != null) 'minimal_version': minimalVersion,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -362,6 +453,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
     Value<String>? description,
     Value<int>? colorValue,
     Value<int>? targetPerWeek,
+    Value<String>? anchor,
+    Value<String>? minimalVersion,
     Value<DateTime>? createdAt,
   }) {
     return HabitsCompanion(
@@ -370,6 +463,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
       description: description ?? this.description,
       colorValue: colorValue ?? this.colorValue,
       targetPerWeek: targetPerWeek ?? this.targetPerWeek,
+      anchor: anchor ?? this.anchor,
+      minimalVersion: minimalVersion ?? this.minimalVersion,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -392,6 +487,12 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
     if (targetPerWeek.present) {
       map['target_per_week'] = Variable<int>(targetPerWeek.value);
     }
+    if (anchor.present) {
+      map['anchor'] = Variable<String>(anchor.value);
+    }
+    if (minimalVersion.present) {
+      map['minimal_version'] = Variable<String>(minimalVersion.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -406,6 +507,8 @@ class HabitsCompanion extends UpdateCompanion<HabitRow> {
           ..write('description: $description, ')
           ..write('colorValue: $colorValue, ')
           ..write('targetPerWeek: $targetPerWeek, ')
+          ..write('anchor: $anchor, ')
+          ..write('minimalVersion: $minimalVersion, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -942,6 +1045,8 @@ typedef $$HabitsTableCreateCompanionBuilder =
       Value<String> description,
       required int colorValue,
       Value<int> targetPerWeek,
+      Value<String> anchor,
+      Value<String> minimalVersion,
       Value<DateTime> createdAt,
     });
 typedef $$HabitsTableUpdateCompanionBuilder =
@@ -951,6 +1056,8 @@ typedef $$HabitsTableUpdateCompanionBuilder =
       Value<String> description,
       Value<int> colorValue,
       Value<int> targetPerWeek,
+      Value<String> anchor,
+      Value<String> minimalVersion,
       Value<DateTime> createdAt,
     });
 
@@ -1010,6 +1117,16 @@ class $$HabitsTableFilterComposer
 
   ColumnFilters<int> get targetPerWeek => $composableBuilder(
     column: $table.targetPerWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get minimalVersion => $composableBuilder(
+    column: $table.minimalVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1078,6 +1195,16 @@ class $$HabitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get minimalVersion => $composableBuilder(
+    column: $table.minimalVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1111,6 +1238,14 @@ class $$HabitsTableAnnotationComposer
 
   GeneratedColumn<int> get targetPerWeek => $composableBuilder(
     column: $table.targetPerWeek,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get anchor =>
+      $composableBuilder(column: $table.anchor, builder: (column) => column);
+
+  GeneratedColumn<String> get minimalVersion => $composableBuilder(
+    column: $table.minimalVersion,
     builder: (column) => column,
   );
 
@@ -1176,6 +1311,8 @@ class $$HabitsTableTableManager
                 Value<String> description = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
                 Value<int> targetPerWeek = const Value.absent(),
+                Value<String> anchor = const Value.absent(),
+                Value<String> minimalVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => HabitsCompanion(
                 id: id,
@@ -1183,6 +1320,8 @@ class $$HabitsTableTableManager
                 description: description,
                 colorValue: colorValue,
                 targetPerWeek: targetPerWeek,
+                anchor: anchor,
+                minimalVersion: minimalVersion,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -1192,6 +1331,8 @@ class $$HabitsTableTableManager
                 Value<String> description = const Value.absent(),
                 required int colorValue,
                 Value<int> targetPerWeek = const Value.absent(),
+                Value<String> anchor = const Value.absent(),
+                Value<String> minimalVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => HabitsCompanion.insert(
                 id: id,
@@ -1199,6 +1340,8 @@ class $$HabitsTableTableManager
                 description: description,
                 colorValue: colorValue,
                 targetPerWeek: targetPerWeek,
+                anchor: anchor,
+                minimalVersion: minimalVersion,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

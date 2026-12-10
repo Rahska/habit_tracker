@@ -21,6 +21,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _anchorController = TextEditingController();
+  final _minimalController = TextEditingController();
   int _colorValue = HabitPalette.seeds.first.toARGB32();
   int _targetPerWeek = 7;
   bool _prefilled = false;
@@ -32,12 +34,16 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     // Контроллеры обязательно освобождаем, иначе утечка памяти.
     _nameController.dispose();
     _descriptionController.dispose();
+    _anchorController.dispose();
+    _minimalController.dispose();
     super.dispose();
   }
 
   void _prefill(Habit habit) {
     _nameController.text = habit.name;
     _descriptionController.text = habit.description;
+    _anchorController.text = habit.anchor;
+    _minimalController.text = habit.minimalVersion;
     _colorValue = habit.colorValue;
     _targetPerWeek = habit.targetPerWeek;
   }
@@ -49,6 +55,8 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       description: _descriptionController.text,
       colorValue: _colorValue,
       targetPerWeek: _targetPerWeek,
+      anchor: _anchorController.text,
+      minimalVersion: _minimalController.text,
     );
     final result = await ref
         .read(habitFormProvider.notifier)
@@ -110,6 +118,34 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
               maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'Описание (необязательно)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Связка привычек: новая привычка «цепляется» за уже существующую.
+            TextFormField(
+              key: const Key('habit_anchor_field'),
+              controller: _anchorController,
+              textCapitalization: TextCapitalization.sentences,
+              maxLength: 60,
+              decoration: const InputDecoration(
+                labelText: 'После чего? (связка привычек)',
+                hintText: 'Например: после утреннего кофе',
+                prefixIcon: Icon(Icons.link),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Правило двух минут: маленькая версия привычки на плохой день.
+            TextFormField(
+              key: const Key('habit_minimal_field'),
+              controller: _minimalController,
+              textCapitalization: TextCapitalization.sentences,
+              maxLength: 60,
+              decoration: const InputDecoration(
+                labelText: 'Минимальная версия (правило 2 минут)',
+                hintText: 'Например: прочитать 1 страницу',
+                prefixIcon: Icon(Icons.timer_outlined),
                 border: OutlineInputBorder(),
               ),
             ),

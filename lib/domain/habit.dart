@@ -10,6 +10,8 @@ class Habit {
     required this.targetPerWeek,
     required this.createdAt,
     required this.completedDays,
+    this.anchor = '',
+    this.minimalVersion = '',
   });
 
   final int id;
@@ -24,6 +26,14 @@ class Habit {
   /// Дни (без времени), в которые привычка была выполнена.
   final Set<DateTime> completedDays;
 
+  /// Связка привычек («Атомные привычки»): после какого действия
+  /// выполнять эту привычку, например «после утреннего кофе».
+  final String anchor;
+
+  /// Правило двух минут: самая маленькая версия привычки,
+  /// которую можно сделать даже в плохой день.
+  final String minimalVersion;
+
   /// Картинка-обложка из сети (загружается через cached_network_image).
   String get coverImageUrl => 'https://picsum.photos/seed/habit-$id/800/400';
 }
@@ -35,12 +45,16 @@ class HabitDraft {
     this.description = '',
     required this.colorValue,
     this.targetPerWeek = 7,
+    this.anchor = '',
+    this.minimalVersion = '',
   });
 
   final String name;
   final String description;
   final int colorValue;
   final int targetPerWeek;
+  final String anchor;
+  final String minimalVersion;
 }
 
 /// Серия выполнений — Dart record с именованными полями.

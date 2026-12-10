@@ -118,6 +118,16 @@ class _DetailBody extends ConsumerWidget {
                     Text(habit.name, style: textTheme.headlineSmall),
                     if (habit.description.isNotEmpty)
                       Text(habit.description, style: textTheme.bodyMedium),
+                    if (habit.anchor.isNotEmpty)
+                      _InfoLine(
+                        icon: Icons.link,
+                        text: '${habit.anchor} → ${habit.name}',
+                      ),
+                    if (habit.minimalVersion.isNotEmpty)
+                      _InfoLine(
+                        icon: Icons.timer_outlined,
+                        text: 'Минимум: ${habit.minimalVersion}',
+                      ),
                   ],
                 ),
               ),
@@ -181,6 +191,31 @@ class _DetailBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Строка с иконкой: связка привычек или минимальная версия.
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: scheme.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -142,6 +142,12 @@ class _HabitsList extends ConsumerWidget {
                   'Серия: ${streak.current} дн. · '
                   'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}',
                 ),
+                if (habit.anchor.isNotEmpty)
+                  Text(
+                    '↪ ${habit.anchor}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 if (habit.needsAttentionOn(today)) const _NeverMissTwiceHint(),
               ],
             ),

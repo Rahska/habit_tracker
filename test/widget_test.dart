@@ -71,6 +71,11 @@ void main() {
 
   testWidgets('Форма: без названия показывает ошибку и не сохраняет',
       (tester) async {
+    // Высокий экран, чтобы вся форма (и кнопка «Сохранить») поместилась.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(_app(const HabitFormScreen(), repository));
 
     await tester.tap(find.byKey(const Key('save_habit_button')));

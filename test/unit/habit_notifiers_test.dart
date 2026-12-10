@@ -94,7 +94,12 @@ void main() {
       when(() => repository.createHabit(any())).thenAnswer((_) async => 42);
 
       final result = await container.read(habitFormProvider.notifier).save(
-            draft: const HabitDraft(name: '  Вода  ', colorValue: 1),
+            draft: const HabitDraft(
+              name: '  Вода  ',
+              colorValue: 1,
+              anchor: '  после кофе ',
+              minimalVersion: ' 1 стакан ',
+            ),
           );
 
       expect(result, isA<SaveSuccess>());
@@ -103,6 +108,8 @@ void main() {
           verify(() => repository.createHabit(captureAny())).captured.single
               as HabitDraft;
       expect(saved.name, 'Вода');
+      expect(saved.anchor, 'после кофе');
+      expect(saved.minimalVersion, '1 стакан');
     });
 
     test('при редактировании вызывается updateHabit', () async {

@@ -61,6 +61,8 @@ class DriftHabitRepository implements HabitRepository {
           description: h.description,
           colorValue: h.colorValue,
           targetPerWeek: h.targetPerWeek,
+          anchor: h.anchor,
+          minimalVersion: h.minimalVersion,
           createdAt: h.createdAt,
           completedDays: days[h.id] ?? <DateTime>{},
         ),
@@ -83,6 +85,8 @@ class DriftHabitRepository implements HabitRepository {
             description: Value(draft.description),
             colorValue: draft.colorValue,
             targetPerWeek: Value(draft.targetPerWeek),
+            anchor: Value(draft.anchor),
+            minimalVersion: Value(draft.minimalVersion),
           ),
         );
   }
@@ -95,6 +99,8 @@ class DriftHabitRepository implements HabitRepository {
         description: Value(draft.description),
         colorValue: Value(draft.colorValue),
         targetPerWeek: Value(draft.targetPerWeek),
+        anchor: Value(draft.anchor),
+        minimalVersion: Value(draft.minimalVersion),
       ),
     );
   }
