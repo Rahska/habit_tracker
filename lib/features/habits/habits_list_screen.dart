@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/async_value_view.dart';
+import '../../domain/awards.dart';
 import '../../domain/habit.dart';
 import 'habits_notifiers.dart';
 import 'widgets/habit_widgets.dart';
@@ -155,8 +156,26 @@ class _HabitsList extends ConsumerWidget {
               done: habit.isDoneToday,
               colorValue: habit.colorValue,
               habitName: habit.name,
-              onPressed: () =>
-                  ref.read(habitsListProvider.notifier).toggleToday(habit.id),
+              onPressed: () async {
+                final wasDone = habit.isDoneToday;
+                final messenger = ScaffoldMessenger.of(context);
+                await ref
+                    .read(habitsListProvider.notifier)
+                    .toggleToday(habit.id);
+                if (wasDone) return;
+                // Новая серия = серия до вчера + сегодня.
+                final award = Award.reachedAt(streak.current + 1);
+                if (award != null) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '${award.emoji} Новая награда «${habit.name}»: '
+                        '${award.title}!',
+                      ),
+                    ),
+                  );
+                }
+              },
             ),
           ),
         );
