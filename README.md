@@ -84,7 +84,7 @@ test/
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
 | 12 | drift (3 таблицы, `watch()`, миграции v1 → v2 → v3), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
-| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (17 unit), `test/widget_test.dart` (5 UI) |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (21 unit), `test/widget_test.dart` (5 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
 
 ## Идеи из книг
@@ -101,6 +101,10 @@ test/
 
 ## Дополнительные баллы
 
+- **Всегда на виду** (правило «сделай это очевидным» из «Атомных привычек»):
+  - виджет «Привычки на сегодня» на главном экране Android — Kotlin `HabitsWidgetProvider.kt`, данные из Flutter через platform channel `habit_tracker/home_widget` (`lib/background/today_publisher.dart`, `MainActivity.kt`). Новый день виджет замечает сам, даже если приложение закрыто;
+  - постоянное уведомление со списком на экране блокировки (`NotificationService.showTodayList`), включается в настройках;
+  - кнопка «Добавить виджет на главный экран» в настройках (`requestPinAppWidget`).
 - **Своя иконка приложения**: зелёный квадрат с галочкой и кольцом прогресса (`android/app/src/main/res/mipmap-*/ic_launcher.png`).
 - **Адаптивный интерфейс**: на узком экране — нижняя панель `NavigationBar`, на широком (планшет, горизонтальный режим, ширина ≥ 600) — боковая `NavigationRail` (`core/router/app_router.dart`).
 
