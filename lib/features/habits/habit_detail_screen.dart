@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/widgets/async_value_view.dart';
+import '../../domain/awards.dart';
 import '../../domain/habit.dart';
 import 'habits_notifiers.dart';
 import 'widgets/habit_widgets.dart';
@@ -176,6 +177,8 @@ class _DetailBody extends ConsumerWidget {
             ],
           ),
         ),
+        _ReminderTile(habit: habit),
+        _AwardsRow(bestStreak: streak.best),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
           child: Text('Последние 28 дней', style: textTheme.titleMedium),
@@ -191,6 +194,127 @@ class _DetailBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Напоминание в своё время: нажми — выбери время, крестик — выключить.
+class _ReminderTile extends ConsumerWidget {
+  const _ReminderTile({required this.habit});
+
+  final Habit habit;
+
+  Future<void> _pickTime(BuildContext context, WidgetRef ref, int? current) async {
+    final picked = await showTimePicker(
+      context: context,
+      helpText: 'Во сколько напомнить?',
+      initialTime: current == null
+          ? const TimeOfDay(hour: 9, minute: 0)
+          : TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (picked == null) return;
+    final ok = await ref
+        .read(habitRemindersProvider.notifier)
+        .set(habit, picked.hour * 60 + picked.minute);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Буду напоминать каждый день в ${formatMinutes(picked.hour * 60 + picked.minute)}'
+              : 'Нет разрешения на уведомления',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final minutes = ref.watch(habitRemindersProvider)[habit.id];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Card(
+        child: ListTile(
+          leading: Icon(
+            minutes == null
+                ? Icons.notifications_none
+                : Icons.notifications_active,
+          ),
+          title: const Text('Напоминание'),
+          subtitle: Text(
+            minutes == null
+                ? 'Выключено. Нажми, чтобы выбрать время'
+                : 'Каждый день в ${formatMinutes(minutes)}',
+          ),
+          onTap: () => _pickTime(context, ref, minutes),
+          trailing: minutes == null
+              ? null
+              : IconButton(
+                  tooltip: 'Выключить напоминание',
+                  icon: const Icon(Icons.close),
+                  onPressed: () =>
+                      ref.read(habitRemindersProvider.notifier).clear(habit.id),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Награды за серии: полученные — яркие, остальные — бледные.
+class _AwardsRow extends StatelessWidget {
+  const _AwardsRow({required this.bestStreak});
+
+  final int bestStreak;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final earned = Award.earned(bestStreak);
+    final next = Award.next(bestStreak);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Награды', style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final award in Award.values)
+                Expanded(
+                  child: Semantics(
+                    label: '${award.title}: '
+                        '${earned.contains(award) ? 'получена' : 'ещё нет'}',
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: award.title,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 400),
+                        opacity: earned.contains(award) ? 1 : 0.25,
+                        child: Column(
+                          children: [
+                            Text(award.emoji,
+                                style: const TextStyle(fontSize: 32)),
+                            Text('${award.days} дн.',
+                                style: textTheme.labelSmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            next == null
+                ? 'Все награды собраны — привычка сформирована!'
+                : 'До награды ${next.emoji}: ещё ${next.days - bestStreak} дн. подряд',
+            style: textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

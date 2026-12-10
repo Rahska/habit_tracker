@@ -24,6 +24,7 @@ dependencies:
   cached_network_image:
   workmanager:
   flutter_local_notifications: ^19.0.0
+  timezone:
 
 dev_dependencies:
   flutter_test:

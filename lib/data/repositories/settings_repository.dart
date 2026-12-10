@@ -9,6 +9,11 @@ abstract interface class SettingsRepository {
   Future<void> setRemindersEnabled(bool enabled);
   bool get lockScreenListEnabled;
   Future<void> setLockScreenListEnabled(bool enabled);
+
+  /// Время напоминания для каждой привычки: id привычки → минуты от
+  /// полуночи (21:00 → 1260). Привычек без напоминания в карте нет.
+  Map<int, int> get habitReminders;
+  Future<void> setHabitReminder(int habitId, int? minutes);
 }
 
 class SharedPrefsSettingsRepository implements SettingsRepository {
@@ -19,6 +24,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const _themeKey = 'theme_mode';
   static const _remindersKey = 'reminders_enabled';
   static const _lockScreenKey = 'lock_screen_list';
+  static const _reminderPrefix = 'habit_reminder_';
 
   @override
   ThemeMode get themeMode {
@@ -47,4 +53,22 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   @override
   Future<void> setLockScreenListEnabled(bool enabled) =>
       _prefs.setBool(_lockScreenKey, enabled);
+
+  @override
+  Map<int, int> get habitReminders => {
+        for (final key in _prefs.getKeys())
+          if (key.startsWith(_reminderPrefix) && _prefs.getInt(key) != null)
+            int.parse(key.substring(_reminderPrefix.length)):
+                _prefs.getInt(key)!,
+      };
+
+  @override
+  Future<void> setHabitReminder(int habitId, int? minutes) async {
+    final key = '$_reminderPrefix$habitId';
+    if (minutes == null) {
+      await _prefs.remove(key);
+    } else {
+      await _prefs.setInt(key, minutes);
+    }
+  }
 }

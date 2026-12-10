@@ -17,8 +17,10 @@ class HabitsListNotifier extends StreamNotifier<List<Habit>> {
       .read(habitRepositoryProvider)
       .toggleCompletion(habitId, DateTime.now().dateOnly);
 
-  Future<void> delete(int habitId) =>
-      ref.read(habitRepositoryProvider).deleteHabit(habitId);
+  Future<void> delete(int habitId) async {
+    await ref.read(habitRemindersProvider.notifier).clear(habitId);
+    await ref.read(habitRepositoryProvider).deleteHabit(habitId);
+  }
 
   /// Добавляет утренний набор SAVERS («Магия утра»).
   /// Привычки, которые уже есть (по названию), не дублируются.
@@ -42,6 +44,63 @@ final habitsListProvider =
     StreamNotifierProvider<HabitsListNotifier, List<Habit>>(
   HabitsListNotifier.new,
 );
+
+/// Напоминания в своё время: id привычки → минуты от полуночи.
+/// Время хранится в shared_preferences (это настройка телефона, а не
+/// данные привычки), уведомление ставит flutter_local_notifications.
+class HabitRemindersNotifier extends Notifier<Map<int, int>> {
+  @override
+  Map<int, int> build() => ref.watch(settingsRepositoryProvider).habitReminders;
+
+  /// Возвращает false, если нет разрешения на уведомления.
+  Future<bool> set(Habit habit, int minutes) async {
+    final notifications = ref.read(notificationServiceProvider);
+    if (!await notifications.requestPermission()) return false;
+    await ref.read(settingsRepositoryProvider).setHabitReminder(habit.id, minutes);
+    await notifications.scheduleDailyReminder(
+      habitId: habit.id,
+      habitName: habit.name,
+      minutes: minutes,
+    );
+    state = {...state, habit.id: minutes};
+    return true;
+  }
+
+  Future<void> clear(int habitId) async {
+    if (!state.containsKey(habitId)) return;
+    await ref.read(settingsRepositoryProvider).setHabitReminder(habitId, null);
+    await ref.read(notificationServiceProvider).cancelReminder(habitId);
+    state = {...state}..remove(habitId);
+  }
+
+  /// После запуска приложения: заново ставит напоминания (вдруг
+  /// привычку переименовали) и убирает напоминания удалённых привычек.
+  Future<void> resync(List<Habit> habits) async {
+    final notifications = ref.read(notificationServiceProvider);
+    final byId = {for (final habit in habits) habit.id: habit};
+    for (final MapEntry(key: id, value: minutes) in [...state.entries]) {
+      final habit = byId[id];
+      if (habit == null) {
+        await clear(id);
+      } else {
+        await notifications.scheduleDailyReminder(
+          habitId: id,
+          habitName: habit.name,
+          minutes: minutes,
+        );
+      }
+    }
+  }
+}
+
+final habitRemindersProvider =
+    NotifierProvider<HabitRemindersNotifier, Map<int, int>>(
+  HabitRemindersNotifier.new,
+);
+
+/// 1260 → «21:00».
+String formatMinutes(int minutes) => '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutes % 60).toString().padLeft(2, '0')}';
 
 /// Одна привычка по id — для экрана деталей (маршрут /habits/:id).
 final habitDetailProvider =

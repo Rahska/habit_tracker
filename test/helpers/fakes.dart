@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_tracker/background/notification_service.dart';
 import 'package:habit_tracker/data/remote/quotes_api.dart';
 import 'package:habit_tracker/data/repositories/habit_repository.dart';
 import 'package:habit_tracker/data/repositories/quotes_repository.dart';
@@ -12,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 class MockHabitRepository extends Mock implements HabitRepository {}
 
 class MockQuotesApi extends Mock implements QuotesApi {}
+
+class MockNotificationService extends Mock implements NotificationService {}
 
 /// Простое хранилище цитат в памяти вместо базы.
 class FakeQuotesLocalSource implements QuotesLocalSource {
@@ -50,6 +53,18 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setLockScreenListEnabled(bool enabled) async =>
       lockScreenListEnabled = enabled;
+
+  @override
+  final Map<int, int> habitReminders = {};
+
+  @override
+  Future<void> setHabitReminder(int habitId, int? minutes) async {
+    if (minutes == null) {
+      habitReminders.remove(habitId);
+    } else {
+      habitReminders[habitId] = minutes;
+    }
+  }
 }
 
 Habit testHabit({

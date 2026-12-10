@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/today_summary.dart';
 
@@ -86,5 +87,46 @@ class NotificationService {
   Future<void> hideTodayList() async {
     await init();
     await _plugin.cancel(_todayListId);
+  }
+
+  /// id уведомлений-напоминаний: 1000 + id привычки.
+  static int _reminderId(int habitId) => 1000 + habitId;
+
+  /// Каждый день в [minutes] от полуночи напоминает о привычке.
+  /// Время задаётся в UTC: в Кыргызстане нет перехода на летнее время,
+  /// поэтому каждый день это одно и то же местное время.
+  Future<void> scheduleDailyReminder({
+    required int habitId,
+    required String habitName,
+    required int minutes,
+  }) async {
+    await init();
+    final now = DateTime.now();
+    var next = DateTime(now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
+    if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
+    await _plugin.zonedSchedule(
+      _reminderId(habitId),
+      'Время для привычки',
+      habitName,
+      tz.TZDateTime.from(next, tz.UTC),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'habit_time',
+          'Напоминания по времени',
+          channelDescription: 'Напоминание в выбранное время для привычки',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+      // Без точных будильников: разрешение не нужно, Android может
+      // сдвинуть напоминание на пару минут, чтобы беречь батарею.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  Future<void> cancelReminder(int habitId) async {
+    await init();
+    await _plugin.cancel(_reminderId(habitId));
   }
 }
