@@ -70,7 +70,7 @@ test/
 
 | # | Требование | Файл(ы) |
 |---|---|---|
-| 1 | Экраны (≥4): список, детали, форма | `features/habits/habits_list_screen.dart`, `habit_detail_screen.dart`, `habit_form_screen.dart`, `features/quotes/quotes_screen.dart`, `features/settings/settings_screen.dart` |
+| 1 | Экраны (≥4): список, детали, форма | `features/habits/habits_list_screen.dart`, `habit_detail_screen.dart`, `habit_form_screen.dart`, `features/stats/stats_screen.dart`, `features/quotes/quotes_screen.dart`, `features/settings/settings_screen.dart` |
 | 2 | Lazy list / grid с реальными данными | `ListView.builder` в `habits_list_screen.dart` и `quotes_screen.dart`; `GridView.builder` в `habit_detail_screen.dart` |
 | 3 | Material 3, своя схема, светлая и тёмная тема | `core/theme/app_theme.dart`, `app.dart` |
 | 4 | Анимация | `AnimatedContainer` (`habits/widgets/habit_widgets.dart`, `habits_list_screen.dart`), `AnimationController` (`WeeklyProgressRing`), `Hero` (`HabitAvatar`) |
@@ -83,7 +83,7 @@ test/
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
 | 12 | drift (3 таблицы, `watch()`, миграции v1 → v2 → v3), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
-| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (15 unit), `test/widget_test.dart` (4 UI) |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (17 unit), `test/widget_test.dart` (4 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
 
 ## Идеи из книг
@@ -99,6 +99,8 @@ test/
 | Утренний ритуал SAVERS: Silence, Affirmations, Visualization, Exercise, Reading, Scribing | Hal Elrod, *The Miracle Morning* | Кнопка ☀ «Утренний набор» добавляет шесть привычек одним нажатием (`domain/habit_templates.dart`, `HabitsListNotifier.addMorningSet`) |
 
 ## Дополнительные баллы
+
+- **Адаптивный интерфейс**: на узком экране — нижняя панель `NavigationBar`, на широком (планшет, горизонтальный режим, ширина ≥ 600) — боковая `NavigationRail` (`core/router/app_router.dart`).
 
 - **Offline-first синхронизация**: экран цитат читает только из базы, обновление
   скачивает данные из API и делает upsert (`data/repositories/quotes_repository.dart`).

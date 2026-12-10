@@ -7,14 +7,16 @@ import '../../features/habits/habit_form_screen.dart';
 import '../../features/habits/habits_list_screen.dart';
 import '../../features/quotes/quotes_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/stats/stats_screen.dart';
 
 /// Маршруты приложения:
 ///   /habits              — список привычек (вкладка 1)
 ///   /habits/new          — форма создания
 ///   /habits/:id          — детали привычки (маршрут с аргументом)
 ///   /habits/:id/edit     — форма редактирования
-///   /quotes              — цитаты из API (вкладка 2)
-///   /settings            — настройки (вкладка 3)
+///   /stats               — статистика (вкладка 2)
+///   /quotes              — цитаты из API (вкладка 3)
+///   /settings            — настройки (вкладка 4)
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/habits',
@@ -54,6 +56,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/stats',
+                builder: (context, state) => const StatsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/quotes',
                 builder: (context, state) => const QuotesScreen(),
               ),
@@ -73,39 +83,72 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// Каркас с нижней панелью навигации.
+/// Вкладки приложения: (иконка, иконка выбранной вкладки, подпись).
+const _destinations = <(IconData, IconData, String)>[
+  (Icons.checklist_outlined, Icons.checklist, 'Привычки'),
+  (Icons.bar_chart_outlined, Icons.bar_chart, 'Статистика'),
+  (Icons.format_quote_outlined, Icons.format_quote, 'Мотивация'),
+  (Icons.settings_outlined, Icons.settings, 'Настройки'),
+];
+
+/// Каркас с навигацией. Адаптивный: на узком экране (телефон) — нижняя
+/// панель NavigationBar, на широком (планшет, горизонтальный режим) —
+/// боковая панель NavigationRail.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  static const double wideLayoutWidth = 600;
+
+  void _onSelect(int index) => navigationShell.goBranch(
+        index,
+        // Повторное нажатие на активную вкладку возвращает к её началу.
+        initialLocation: index == navigationShell.currentIndex,
+      );
+
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= wideLayoutWidth;
+
+    if (isWide) {
+      return Scaffold(
+        body: SafeArea(
+          child: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: navigationShell.currentIndex,
+                onDestinationSelected: _onSelect,
+                labelType: NavigationRailLabelType.all,
+                destinations: [
+                  for (final (icon, selectedIcon, label) in _destinations)
+                    NavigationRailDestination(
+                      icon: Icon(icon),
+                      selectedIcon: Icon(selectedIcon),
+                      label: Text(label),
+                    ),
+                ],
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(child: navigationShell),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // Повторное нажатие на активную вкладку возвращает к её началу.
-          initialLocation: index == navigationShell.currentIndex,
-        ),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.checklist_outlined),
-            selectedIcon: Icon(Icons.checklist),
-            label: 'Привычки',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.format_quote_outlined),
-            selectedIcon: Icon(Icons.format_quote),
-            label: 'Мотивация',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Настройки',
-          ),
+        onDestinationSelected: _onSelect,
+        destinations: [
+          for (final (icon, selectedIcon, label) in _destinations)
+            NavigationDestination(
+              icon: Icon(icon),
+              selectedIcon: Icon(selectedIcon),
+              label: label,
+            ),
         ],
       ),
     );
