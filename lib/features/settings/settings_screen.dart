@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../di/providers.dart';
 import 'settings_notifiers.dart';
 
-/// Экран 5: настройки — тема и фоновые напоминания.
+/// Экран настроек: тема, «на виду» (виджет и экран блокировки),
+/// фоновые напоминания.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -15,6 +17,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final remindersOn = ref.watch(remindersProvider);
+    final lockScreenOn = ref.watch(lockScreenListProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -45,6 +48,41 @@ class SettingsScreen extends ConsumerWidget {
             selected: {themeMode},
             onSelectionChanged: (selection) =>
                 ref.read(themeModeProvider.notifier).setMode(selection.first),
+          ),
+          const SizedBox(height: 24),
+          Text('Всегда на виду', style: textTheme.titleMedium),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.lock_outline),
+            title: const Text('Список на экране блокировки'),
+            subtitle: const Text(
+              'Постоянное уведомление с привычками на сегодня. '
+              'Видно, даже когда телефон заблокирован',
+            ),
+            value: lockScreenOn,
+            onChanged: (value) async {
+              final ok = await ref
+                  .read(lockScreenListProvider.notifier)
+                  .setEnabled(value);
+              if (!ok && context.mounted) {
+                _snack(context, 'Нет разрешения на уведомления');
+              }
+            },
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            icon: const Icon(Icons.widgets_outlined),
+            label: const Text('Добавить виджет на главный экран'),
+            onPressed: () async {
+              final ok = await ref.read(todayPublisherProvider).pinWidget();
+              if (!context.mounted) return;
+              _snack(
+                context,
+                ok
+                    ? 'Подтверди добавление виджета в окне телефона'
+                    : 'Зажми пустое место на главном экране → Виджеты → Habit Tracker',
+              );
+            },
           ),
           const SizedBox(height: 24),
           Text('Напоминания', style: textTheme.titleMedium),

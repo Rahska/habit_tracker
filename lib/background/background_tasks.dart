@@ -1,12 +1,15 @@
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../data/local/app_database.dart';
 import '../data/remote/quotes_api.dart';
 import '../data/repositories/habit_repository.dart';
 import '../data/repositories/quotes_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../domain/today_summary.dart';
 import 'notification_service.dart';
 
 const habitCheckTask = 'habit_check';
@@ -34,11 +37,23 @@ void callbackDispatcher() {
       }
 
       // 2. Напоминаем о невыполненных привычках.
-      final pending = await DriftHabitRepository(db).countPendingToday();
+      final habitRepository = DriftHabitRepository(db);
+      final notifications = NotificationService.instance;
+      final pending = await habitRepository.countPendingToday();
       if (pending > 0) {
-        final notifications = NotificationService.instance;
         await notifications.init();
         await notifications.showReminder(pending);
+      }
+
+      // 3. Обновляем список на экране блокировки (мог наступить новый день).
+      final settings =
+          SharedPrefsSettingsRepository(await SharedPreferences.getInstance());
+      final summary = TodaySummary.of(
+        await habitRepository.watchHabits().first,
+        DateTime.now(),
+      );
+      if (settings.lockScreenListEnabled && summary.total > 0) {
+        await notifications.showTodayList(summary);
       }
       return true;
     } catch (_) {

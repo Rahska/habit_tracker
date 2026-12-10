@@ -1,5 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../domain/today_summary.dart';
+
 /// Обёртка над flutter_local_notifications.
 class NotificationService {
   NotificationService._();
@@ -43,5 +45,46 @@ class NotificationService {
         ),
       ),
     );
+  }
+
+  static const _todayListId = 2;
+
+  /// Постоянное уведомление «Привычки на сегодня». Его видно в шторке и на
+  /// экране блокировки. Обычная важность (а не «тихая»), чтобы Android не
+  /// прятал его с экрана блокировки, но без звука и вибрации.
+  Future<void> showTodayList(TodaySummary summary) async {
+    await init();
+    final pending = summary.pending;
+    await _plugin.show(
+      _todayListId,
+      summary.title,
+      pending.isEmpty ? 'Отличная работа!' : 'Осталось: ${pending.join(', ')}',
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'habit_today',
+          'Привычки на сегодня',
+          channelDescription: 'Список привычек на экране блокировки',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          playSound: false,
+          enableVibration: false,
+          ongoing: true,
+          autoCancel: false,
+          onlyAlertOnce: true,
+          showWhen: false,
+          visibility: NotificationVisibility.public,
+          styleInformation: InboxStyleInformation(
+            summary.lines,
+            contentTitle: summary.title,
+            summaryText: 'Нажми, чтобы открыть',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> hideTodayList() async {
+    await init();
+    await _plugin.cancel(_todayListId);
   }
 }

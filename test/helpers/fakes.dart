@@ -43,6 +43,13 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setRemindersEnabled(bool enabled) async =>
       remindersEnabled = enabled;
+
+  @override
+  bool lockScreenListEnabled = true;
+
+  @override
+  Future<void> setLockScreenListEnabled(bool enabled) async =>
+      lockScreenListEnabled = enabled;
 }
 
 Habit testHabit({

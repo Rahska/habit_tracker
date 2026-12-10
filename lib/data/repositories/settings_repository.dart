@@ -7,6 +7,8 @@ abstract interface class SettingsRepository {
   Future<void> setThemeMode(ThemeMode mode);
   bool get remindersEnabled;
   Future<void> setRemindersEnabled(bool enabled);
+  bool get lockScreenListEnabled;
+  Future<void> setLockScreenListEnabled(bool enabled);
 }
 
 class SharedPrefsSettingsRepository implements SettingsRepository {
@@ -16,6 +18,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
 
   static const _themeKey = 'theme_mode';
   static const _remindersKey = 'reminders_enabled';
+  static const _lockScreenKey = 'lock_screen_list';
 
   @override
   ThemeMode get themeMode {
@@ -36,4 +39,12 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   @override
   Future<void> setRemindersEnabled(bool enabled) =>
       _prefs.setBool(_remindersKey, enabled);
+
+  /// По умолчанию включено: список привычек сразу на виду.
+  @override
+  bool get lockScreenListEnabled => _prefs.getBool(_lockScreenKey) ?? true;
+
+  @override
+  Future<void> setLockScreenListEnabled(bool enabled) =>
+      _prefs.setBool(_lockScreenKey, enabled);
 }

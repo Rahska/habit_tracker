@@ -52,3 +52,26 @@ class RemindersNotifier extends Notifier<bool> {
 final remindersProvider = NotifierProvider<RemindersNotifier, bool>(
   RemindersNotifier.new,
 );
+
+/// Показывать ли список привычек на экране блокировки
+/// (постоянное уведомление). Хранится в shared_preferences.
+class LockScreenListNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).lockScreenListEnabled;
+
+  /// Возвращает false, если пользователь не дал разрешение на уведомления.
+  Future<bool> setEnabled(bool enabled) async {
+    if (enabled) {
+      final granted =
+          await ref.read(notificationServiceProvider).requestPermission();
+      if (!granted) return false;
+    }
+    await ref.read(settingsRepositoryProvider).setLockScreenListEnabled(enabled);
+    state = enabled;
+    return true;
+  }
+}
+
+final lockScreenListProvider = NotifierProvider<LockScreenListNotifier, bool>(
+  LockScreenListNotifier.new,
+);

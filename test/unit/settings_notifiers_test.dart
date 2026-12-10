@@ -21,4 +21,21 @@ void main() {
     expect(container.read(themeModeProvider), ThemeMode.dark);
     expect(settings.themeMode, ThemeMode.dark);
   });
+
+  test('LockScreenListNotifier: выключение сохраняется в настройках', () async {
+    final settings = FakeSettingsRepository();
+    final container = ProviderContainer(
+      overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(lockScreenListProvider), isTrue);
+
+    final ok =
+        await container.read(lockScreenListProvider.notifier).setEnabled(false);
+
+    expect(ok, isTrue);
+    expect(container.read(lockScreenListProvider), isFalse);
+    expect(settings.lockScreenListEnabled, isFalse);
+  });
 }
