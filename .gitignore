@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local build log
 run_log.txt
+
+# Raw emulator screenshots (resized copies are committed)
+docs/screenshots/Screenshot_*.png

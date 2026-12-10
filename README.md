@@ -19,7 +19,8 @@ Flutter — стек, который мы использовали на заня
 
 | Светлая тема | Тёмная тема |
 |---|---|
-| ![light](docs/screenshots/light.png) | ![dark](docs/screenshots/dark.png) |
+| <img src="docs/screenshots/light.png" width="270"> | <img src="docs/screenshots/dark.png" width="270"> |
+| <img src="docs/screenshots/light_stats.png" width="270"> | <img src="docs/screenshots/dark_stats.png" width="270"> |
 
 ## Запуск
 
@@ -83,7 +84,7 @@ test/
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
 | 12 | drift (3 таблицы, `watch()`, миграции v1 → v2 → v3), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
-| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (17 unit), `test/widget_test.dart` (4 UI) |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (17 unit), `test/widget_test.dart` (5 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
 
 ## Идеи из книг
