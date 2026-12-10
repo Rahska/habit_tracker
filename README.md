@@ -40,6 +40,10 @@ flutter analyze   # 0 issues
 flutter test      # unit- и widget-тесты
 ```
 
+На Windows всё это делает один файл **`TESTS.bat`** (двойной клик): пакеты,
+генерация кода, `flutter analyze`, `flutter test`, сборка `HabitTracker.apk`
+для телефона. Результат пишется в `test_log.txt`.
+
 ## API
 
 [DummyJSON Quotes](https://dummyjson.com/docs/quotes) — `GET https://dummyjson.com/quotes?limit=30&skip=0`.
@@ -84,7 +88,7 @@ test/
 | 11 | Репозитории + DI | `data/repositories/*`, `di/providers.dart` |
 | 12 | drift (3 таблицы, `watch()`, миграции v1 → v2 → v3), ключ–значение, офлайн | `data/local/app_database.dart`, `data/repositories/settings_repository.dart` |
 | 13 | Фоновая работа + уведомление + разрешение Android 13+ | `background/background_tasks.dart`, `background/notification_service.dart`, `features/settings/settings_notifiers.dart` |
-| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (21 unit), `test/widget_test.dart` (5 UI) |
+| — | Тесты (≥5 unit, ≥3 UI) | `test/unit/*` (27 unit), `test/widget_test.dart` (5 UI) |
 | — | Статический анализ | `analysis_options.yaml` (`flutter_lints`) |
 
 ## Идеи из книг
@@ -104,7 +108,10 @@ test/
 - **Всегда на виду** (правило «сделай это очевидным» из «Атомных привычек»):
   - виджет «Привычки на сегодня» на главном экране Android — Kotlin `HabitsWidgetProvider.kt`, данные из Flutter через platform channel `habit_tracker/home_widget` (`lib/background/today_publisher.dart`, `MainActivity.kt`). Новый день виджет замечает сам, даже если приложение закрыто;
   - постоянное уведомление со списком на экране блокировки (`NotificationService.showTodayList`), включается в настройках;
-  - кнопка «Добавить виджет на главный экран» в настройках (`requestPinAppWidget`).
+  - кнопка «Добавить виджет на главный экран» в настройках (`requestPinAppWidget`);
+  - привычку можно отметить прямо в виджете, нажав на строку. Отметка сохраняется в Kotlin и при открытии приложения переносится в базу (`habitsToToggle` в `domain/today_summary.dart`).
+- **Напоминание в своё время для каждой привычки**: на экране деталей выбирается время (`showTimePicker`), каждый день приходит уведомление (`zonedSchedule`, переживает перезагрузку телефона). Время хранится в shared_preferences (`HabitRemindersNotifier`).
+- **Награды за серии** 🥉 3 · 🥈 7 · 🥇 21 · 🏆 66 дней подряд (`domain/awards.dart`, enhanced enum): на экране деталей и всплывающее сообщение, когда награда получена.
 - **Своя иконка приложения**: зелёный квадрат с галочкой и кольцом прогресса (`android/app/src/main/res/mipmap-*/ic_launcher.png`).
 - **Адаптивный интерфейс**: на узком экране — нижняя панель `NavigationBar`, на широком (планшет, горизонтальный режим, ширина ≥ 600) — боковая `NavigationRail` (`core/router/app_router.dart`).
 
