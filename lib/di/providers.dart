@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../background/background_tasks.dart';
 import '../background/notification_service.dart';
+import '../background/today_publisher.dart';
 import '../data/local/app_database.dart';
 import '../data/remote/quotes_api.dart';
 import '../data/repositories/habit_repository.dart';
@@ -50,3 +51,8 @@ final notificationServiceProvider =
 
 final backgroundSchedulerProvider =
     Provider<BackgroundScheduler>((ref) => const WorkmanagerScheduler());
+
+/// Виджет на главном экране + уведомление на экране блокировки.
+final todayPublisherProvider = Provider<TodayPublisher>(
+  (ref) => TodayPublisher(ref.watch(notificationServiceProvider)),
+);

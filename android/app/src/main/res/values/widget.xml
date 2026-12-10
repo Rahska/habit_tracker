@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_title">Привычки на сегодня</string>
+    <string name="widget_empty">Добавь первую привычку</string>
+    <string name="widget_hint">Открой приложение, чтобы обновить список</string>
+    <color name="widget_background">#F2FAF6</color>
+    <color name="widget_title">#2E7D6B</color>
+    <color name="widget_text">#1F2A27</color>
+</resources>
