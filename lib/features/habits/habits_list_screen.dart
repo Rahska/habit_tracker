@@ -118,6 +118,7 @@ class _HabitsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final doneCount = habits.where((h) => h.isDoneToday).length;
     final today = DateTime.now();
+    final reminders = ref.watch(habitRemindersProvider);
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
@@ -128,6 +129,7 @@ class _HabitsList extends ConsumerWidget {
         }
         final habit = habits[index - 1];
         final streak = habit.streakAt(today);
+        final reminder = reminders[habit.id];
         return Card(
           child: ListTile(
             contentPadding:
@@ -141,7 +143,8 @@ class _HabitsList extends ConsumerWidget {
               children: [
                 Text(
                   'Серия: ${streak.current} дн. · '
-                  'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}',
+                  'Неделя: ${habit.doneInWeekOf(today)}/${habit.targetPerWeek}'
+                  '${reminder == null ? '' : ' · 🔔 ${formatMinutes(reminder)}'}',
                 ),
                 if (habit.anchor.isNotEmpty)
                   Text(

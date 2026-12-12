@@ -14,7 +14,10 @@ import 'helpers/fakes.dart';
 // репозиторий подменяется через ProviderScope(overrides: ...).
 
 Widget _app(Widget home, MockHabitRepository repository) => ProviderScope(
-      overrides: [habitRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        habitRepositoryProvider.overrideWithValue(repository),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+      ],
       child: MaterialApp(home: home),
     );
 
