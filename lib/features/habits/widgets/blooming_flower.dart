@@ -25,8 +25,8 @@ class BloomingFlower extends StatelessWidget {
       label: '${kind.label}: раскрыт на ${(progress * 100).round()} процентов',
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: progress),
-        duration: const Duration(milliseconds: 1600),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 2400),
+        curve: Curves.easeInOutCubic,
         builder: (context, value, _) => CustomPaint(
           size: Size.square(size),
           painter: _FlowerPainter(kind: kind, bloom: value.clamp(0, 1)),
@@ -81,110 +81,175 @@ class _FlowerPainter extends CustomPainter {
   final FlowerKind kind;
   final double bloom;
 
+  static const _white = Color(0xFFFFFFFF);
+  static const _black = Color(0xFF000000);
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final center = Offset(w / 2, w * 0.42);
-    final petalColor = Color(kind.petalColor);
-    final centerColor = Color(kind.centerColor);
+    final petal = Color(kind.petalColor);
+    final throat = Color(kind.centerColor);
 
-    // Стебель и листик.
-    final stem = Paint()
-      ..color = const Color(0xFF4CAF50)
-      ..strokeWidth = w * 0.045
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(center, Offset(w / 2, w * 0.98), stem);
-    canvas.save();
-    canvas.translate(w / 2, w * 0.8);
-    canvas.rotate(-0.6);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.1, 0), width: w * 0.22, height: w * 0.09),
-      Paint()..color = const Color(0xFF66BB6A),
-    );
-    canvas.restore();
+    _paintStem(canvas, w, center);
 
     // Мягкое свечение вокруг раскрытого цветка.
     canvas.drawCircle(
       center,
-      w * 0.44 * bloom,
-      Paint()..color = petalColor.withValues(alpha: 0.16 * bloom),
+      w * 0.46 * bloom,
+      Paint()..color = petal.withValues(alpha: 0.14 * bloom),
     );
 
-    // Лепестки раскрываются по очереди: у каждого свой «момент» (stagger),
-    // и каждый немного пружинит (easeOutBack), как в замедленной съёмке.
     final n = kind.petals;
     final many = n > 10;
-    for (var i = 0; i < n; i++) {
-      final delay = i / n * 0.5;
-      final t = ((bloom - delay) / 0.5).clamp(0.0, 1.0);
-      final p = Curves.easeOutBack.transform(t);
-      final openAngle = 2 * math.pi * i / n - math.pi / 2;
-      final budAngle = -math.pi / 2 + (i / n - 0.5) * 0.7;
-      final angle = budAngle + (openAngle - budAngle) * p;
-      final length = w * (many ? 0.12 + 0.2 * p : 0.14 + 0.28 * p);
-      final width = length * (many ? 0.3 : (kind.pointed ? 0.5 : 0.7));
+    // Два ряда лепестков, как у настоящего цветка: задний ряд чуть темнее
+    // и раскрывается первым, передний — следом.
+    final rows = many ? [(0.0, 1.0, false)] : [(0.0, 1.06, true), (0.5, 0.96, false)];
+    for (final (shift, scale, back) in rows) {
+      final count = many ? n : (n / 2).ceil();
+      for (var i = 0; i < count; i++) {
+        final order = back ? i : i + count;
+        final delay = order / (count * 2) * 0.55;
+        final t = ((bloom - delay) / 0.45).clamp(0.0, 1.0);
+        final p = Curves.easeOutBack.transform(t);
+        final openAngle = 2 * math.pi * (i + shift) / count - math.pi / 2;
+        final budAngle = -math.pi / 2 + ((i + shift) / count - 0.5) * 0.5;
+        final angle = budAngle + (openAngle - budAngle) * p;
+        final length =
+            w * scale * (many ? 0.12 + 0.2 * p : 0.15 + 0.29 * p);
+        final width = length * (many ? 0.3 : (kind.pointed ? 0.46 : 0.68));
+        // Кончик лепестка загибается наружу по мере раскрытия.
+        final curl = kind.pointed ? 0.18 * p * (i.isEven ? 1 : -1) : 0.0;
 
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(angle + math.pi / 2);
-      final path = _petalPath(length, width);
-      // Цвет от тёмной середины к светлому кончику.
-      final fill = Paint()
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(0, -length),
-          [Color.lerp(petalColor, centerColor, 0.55)!, petalColor],
+        canvas.save();
+        canvas.translate(center.dx, center.dy);
+        canvas.rotate(angle + math.pi / 2);
+        final path = _petalPath(length, width, curl);
+        if (!back) {
+          canvas.drawShadow(path, _black.withValues(alpha: 0.5), 2, false);
+        }
+        final base = back ? Color.lerp(petal, _black, 0.12)! : petal;
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = ui.Gradient.linear(
+              Offset.zero,
+              Offset(0, -length),
+              [
+                Color.lerp(throat, _black, 0.25)!,
+                throat,
+                Color.lerp(base, throat, 0.25)!,
+                Color.lerp(base, _white, 0.35)!,
+              ],
+              const [0.0, 0.22, 0.6, 1.0],
+            ),
         );
-      canvas.drawPath(path, fill);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = Color.lerp(petalColor, const Color(0xFF000000), 0.3)!
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w * 0.01,
-      );
-      // Прожилка посередине лепестка.
-      canvas.drawLine(
-        Offset(0, -length * 0.1),
-        Offset(0, -length * 0.7),
-        Paint()
-          ..color = centerColor.withValues(alpha: 0.35)
-          ..strokeWidth = w * 0.008,
-      );
-      canvas.restore();
+        // Светлая полоса посередине (как у амариллиса).
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = ui.Gradient.linear(
+              Offset(-width / 2, 0),
+              Offset(width / 2, 0),
+              [
+                _white.withValues(alpha: 0),
+                _white.withValues(alpha: 0.45),
+                _white.withValues(alpha: 0),
+              ],
+              const [0.25, 0.5, 0.75],
+            ),
+        );
+        // Тонкий край.
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = Color.lerp(base, _black, 0.25)!.withValues(alpha: 0.6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = w * 0.007,
+        );
+        canvas.restore();
+      }
     }
 
-    // Тычинки появляются, когда цветок почти раскрылся.
-    final stamens = ((bloom - 0.6) / 0.4).clamp(0.0, 1.0);
+    // Длинные тычинки, загнутые вверх, появляются в самом конце.
+    final stamens = ((bloom - 0.55) / 0.45).clamp(0.0, 1.0);
     if (stamens > 0 && !many) {
-      final line = Paint()
-        ..color = const Color(0xFFE8D27A)
+      final filament = Paint()
+        ..color = Color.lerp(_white, petal, 0.4)!
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.01;
-      for (var i = 0; i < 5; i++) {
-        final a = -math.pi / 2 + (i - 2) * 0.35;
-        final end = center + Offset(math.cos(a), math.sin(a)) * (w * 0.2 * stamens);
-        canvas.drawLine(center, end, line);
-        canvas.drawCircle(end, w * 0.018, Paint()..color = const Color(0xFFC9A227));
+      for (var i = 0; i < 6; i++) {
+        final a = -math.pi / 2 + (i - 2.5) * 0.28;
+        final len = w * (0.22 + (i == 3 ? 0.05 : 0)) * stamens;
+        final end = center + Offset(math.cos(a), math.sin(a)) * len;
+        final control = center +
+            Offset(math.cos(a), math.sin(a)) * len * 0.5 +
+            Offset(0, len * 0.15);
+        canvas.drawPath(
+          Path()
+            ..moveTo(center.dx, center.dy)
+            ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy),
+          filament,
+        );
+        canvas.drawOval(
+          Rect.fromCenter(center: end, width: w * 0.045, height: w * 0.022),
+          Paint()..color = const Color(0xFFB8862B),
+        );
       }
     }
 
     // Серединка; у бутона — зелёная чашечка.
     canvas.drawCircle(
       center,
-      w * (many ? 0.05 + 0.08 * bloom : 0.04 + 0.04 * bloom),
+      w * (many ? 0.05 + 0.08 * bloom : 0.035 + 0.025 * bloom),
       Paint()
-        ..color = Color.lerp(const Color(0xFF66BB6A), centerColor, bloom)!,
+        ..shader = ui.Gradient.radial(
+          center,
+          w * 0.08,
+          [
+            Color.lerp(const Color(0xFF7CB342), throat, bloom)!,
+            Color.lerp(const Color(0xFF33691E), _black, bloom * 0.5)!,
+          ],
+        ),
     );
   }
 
-  /// Лепесток «вверх» от центра: острый (лилия) или круглый.
-  Path _petalPath(double length, double width) {
-    final gap = length * 0.08;
+  void _paintStem(Canvas canvas, double w, Offset center) {
+    final stem = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset(w * 0.47, 0),
+        Offset(w * 0.53, 0),
+        const [Color(0xFF7CB342), Color(0xFF33691E)],
+      )
+      ..strokeWidth = w * 0.05
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(center, Offset(w / 2, w * 0.98), stem);
+    canvas.save();
+    canvas.translate(w / 2, w * 0.8);
+    canvas.rotate(-0.6);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..quadraticBezierTo(w * 0.1, -w * 0.07, w * 0.22, 0)
+        ..quadraticBezierTo(w * 0.1, w * 0.05, 0, 0),
+      Paint()..color = const Color(0xFF558B2F),
+    );
+    canvas.restore();
+  }
+
+  /// Лепесток «вверх» от центра. Острый (лилия, амариллис) — с изгибом
+  /// кончика [curl]; круглый — для ромашки, сакуры, подсолнуха.
+  Path _petalPath(double length, double width, double curl) {
+    final gap = length * 0.06;
     if (kind.pointed) {
+      final tip = Offset(width * curl, -length);
       return Path()
         ..moveTo(0, -gap)
-        ..quadraticBezierTo(width, -length * 0.45, 0, -length)
-        ..quadraticBezierTo(-width, -length * 0.45, 0, -gap)
+        ..cubicTo(width * 0.55, -length * 0.2, width * 0.6, -length * 0.65,
+            tip.dx, tip.dy)
+        ..cubicTo(-width * 0.6, -length * 0.65, -width * 0.55, -length * 0.2,
+            0, -gap)
         ..close();
     }
     return Path()
