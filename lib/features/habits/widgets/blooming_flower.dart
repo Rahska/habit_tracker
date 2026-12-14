@@ -62,12 +62,20 @@ class _FlowerPainter extends CustomPainter {
     canvas.restore();
 
     // Лепестки: в бутоне собраны вверх и маленькие, потом расходятся по кругу.
-    final petalPaint = Paint()..color = Color(kind.petalColor);
+    // Мягкое свечение вокруг раскрытого цветка.
+    canvas.drawCircle(
+      center,
+      w * 0.42 * bloom,
+      Paint()..color = Color(kind.petalColor).withValues(alpha: 0.18 * bloom),
+    );
+
+    final petalColor = Color(kind.petalColor);
+    final petalPaint = Paint()..color = petalColor;
     final outline = Paint()
-      ..color = Color(kind.centerColor).withValues(alpha: 0.35)
+      ..color = Color.lerp(petalColor, const Color(0xFF000000), 0.35)!
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final length = w * (0.16 + 0.22 * bloom);
+      ..strokeWidth = w * 0.012;
+    final length = w * (0.14 + 0.24 * bloom);
     final width = length * (kind.petals > 10 ? 0.34 : 0.62);
     for (var i = 0; i < kind.petals; i++) {
       final openAngle = 2 * math.pi * i / kind.petals - math.pi / 2;

@@ -292,9 +292,19 @@ class _TodaySummary extends ConsumerWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(48),
               onTap: () => _chooseFlower(context, ref),
-              child: BloomingFlower(
-                kind: flower,
-                progress: bloomProgress(done, total),
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: BloomingFlower(
+                    kind: flower,
+                    progress: bloomProgress(done, total),
+                    size: 104,
+                  ),
+                ),
               ),
             ),
           ),
