@@ -35,6 +35,45 @@ class BloomingFlower extends StatelessWidget {
   }
 }
 
+/// Кнопка «выполнено» в виде цветка: бутон — не сделано,
+/// раскрытый цветок — сделано. Заменяет обычную галочку.
+class FlowerCheckButton extends StatelessWidget {
+  const FlowerCheckButton({
+    super.key,
+    required this.kind,
+    required this.done,
+    required this.colorValue,
+    required this.habitName,
+    required this.onPressed,
+  });
+
+  final FlowerKind kind;
+  final bool done;
+  final int colorValue;
+  final String habitName;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      checked: done,
+      label: done
+          ? 'Снять отметку с привычки $habitName'
+          : 'Отметить привычку $habitName как выполненную',
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: BloomingFlower(kind: kind, progress: done ? 1 : 0, size: 52),
+        ),
+      ),
+    );
+  }
+}
+
 class _FlowerPainter extends CustomPainter {
   _FlowerPainter({required this.kind, required this.bloom});
 

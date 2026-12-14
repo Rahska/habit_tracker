@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../di/providers.dart';
+import '../habits/widgets/blooming_flower.dart';
+import '../habits/widgets/flower_picker.dart';
 import 'settings_notifiers.dart';
 
 /// Экран настроек: тема, «на виду» (виджет и экран блокировки),
@@ -49,7 +51,21 @@ class SettingsScreen extends ConsumerWidget {
             onSelectionChanged: (selection) =>
                 ref.read(themeModeProvider.notifier).setMode(selection.first),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: BloomingFlower(
+              kind: ref.watch(flowerProvider),
+              progress: 1,
+              size: 40,
+            ),
+            title: const Text('Мой цветок'),
+            subtitle: Text(
+              '${ref.watch(flowerProvider).label} — нажми, чтобы выбрать другой',
+            ),
+            onTap: () => showFlowerPicker(context),
+          ),
+          const SizedBox(height: 8),
           Text('Всегда на виду', style: textTheme.titleMedium),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
