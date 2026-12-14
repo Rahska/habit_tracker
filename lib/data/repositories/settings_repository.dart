@@ -14,6 +14,10 @@ abstract interface class SettingsRepository {
   /// полуночи (21:00 → 1260). Привычек без напоминания в карте нет.
   Map<int, int> get habitReminders;
   Future<void> setHabitReminder(int habitId, int? minutes);
+
+  /// Выбранный «цветок дня» (имя из FlowerKind).
+  String? get flowerName;
+  Future<void> setFlowerName(String name);
 }
 
 class SharedPrefsSettingsRepository implements SettingsRepository {
@@ -25,6 +29,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const _remindersKey = 'reminders_enabled';
   static const _lockScreenKey = 'lock_screen_list';
   static const _reminderPrefix = 'habit_reminder_';
+  static const _flowerKey = 'flower_kind';
 
   @override
   ThemeMode get themeMode {
@@ -71,4 +76,10 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       await _prefs.setInt(key, minutes);
     }
   }
+
+  @override
+  String? get flowerName => _prefs.getString(_flowerKey);
+
+  @override
+  Future<void> setFlowerName(String name) => _prefs.setString(_flowerKey, name);
 }

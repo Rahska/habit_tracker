@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../di/providers.dart';
+import '../../domain/flower.dart';
 
 /// Выбранная тема (сохраняется в shared_preferences).
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -74,4 +75,20 @@ class LockScreenListNotifier extends Notifier<bool> {
 
 final lockScreenListProvider = NotifierProvider<LockScreenListNotifier, bool>(
   LockScreenListNotifier.new,
+);
+
+/// Выбранный «цветок дня» (сохраняется в shared_preferences).
+class FlowerNotifier extends Notifier<FlowerKind> {
+  @override
+  FlowerKind build() =>
+      FlowerKind.byName(ref.watch(settingsRepositoryProvider).flowerName);
+
+  Future<void> choose(FlowerKind kind) async {
+    state = kind;
+    await ref.read(settingsRepositoryProvider).setFlowerName(kind.name);
+  }
+}
+
+final flowerProvider = NotifierProvider<FlowerNotifier, FlowerKind>(
+  FlowerNotifier.new,
 );

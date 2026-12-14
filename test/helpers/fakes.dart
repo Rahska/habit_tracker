@@ -55,6 +55,12 @@ class FakeSettingsRepository implements SettingsRepository {
       lockScreenListEnabled = enabled;
 
   @override
+  String? flowerName;
+
+  @override
+  Future<void> setFlowerName(String name) async => flowerName = name;
+
+  @override
   final Map<int, int> habitReminders = {};
 
   @override

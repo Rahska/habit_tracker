@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/async_value_view.dart';
 import '../../domain/awards.dart';
+import '../../domain/flower.dart';
 import '../../domain/habit.dart';
+import '../settings/settings_notifiers.dart';
 import 'habits_notifiers.dart';
+import 'widgets/blooming_flower.dart';
 import 'widgets/habit_widgets.dart';
 
 /// Экран 1: список привычек на сегодня.
@@ -215,37 +218,105 @@ class _NeverMissTwiceHint extends StatelessWidget {
   }
 }
 
-class _TodaySummary extends StatelessWidget {
+class _TodaySummary extends ConsumerWidget {
   const _TodaySummary({required this.done, required this.total});
 
   final int done;
   final int total;
 
+  /// Выбор цветка: нижняя панель с вариантами.
+  void _chooseFlower(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final current = ref.watch(flowerProvider);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Выбери свой цветок',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (final kind in FlowerKind.values)
+                        ChoiceChip(
+                          avatar: BloomingFlower(
+                            kind: kind,
+                            progress: 1,
+                            size: 28,
+                          ),
+                          label: Text(kind.label),
+                          selected: kind == current,
+                          onSelected: (_) {
+                            ref.read(flowerProvider.notifier).choose(kind);
+                            Navigator.of(sheetContext).pop();
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final flower = ref.watch(flowerProvider);
     final allDone = total > 0 && done == total;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: allDone ? scheme.primaryContainer : scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Icon(
-            allDone ? Icons.emoji_events : Icons.today,
-            color: allDone ? scheme.onPrimaryContainer : scheme.primary,
+          Tooltip(
+            message: 'Выбрать цветок',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(48),
+              onTap: () => _chooseFlower(context, ref),
+              child: BloomingFlower(
+                kind: flower,
+                progress: bloomProgress(done, total),
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              allDone
-                  ? 'Все привычки на сегодня выполнены!'
-                  : 'Сегодня выполнено $done из $total',
-              style: Theme.of(context).textTheme.titleMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  allDone
+                      ? 'Все привычки на сегодня выполнены!'
+                      : 'Сегодня выполнено $done из $total',
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(bloomMessage(done, total), style: textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(
+                  '${flower.label} · нажми на цветок, чтобы выбрать другой',
+                  style: textTheme.bodySmall,
+                ),
+              ],
             ),
           ),
         ],
